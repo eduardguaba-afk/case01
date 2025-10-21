@@ -1,0 +1,53 @@
+name: casetrack
+description: Dashboard web para gestión de casos disciplinarios
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  sqflite: ^2.4.2
+  path: ^1.9.1
+  flutter_dotenv: ^6.0.0
+  
+  # UI y animaciones
+  fl_chart: ^1.1.1
+  flutter_map: ^8.2.2
+  curved_navigation_bar: ^1.0.6
+  flutter_animate: ^4.5.2
+  supabase_flutter: ^2.10.3
+
+  # Utilidades
+  latlong2: ^0.9.1
+  intl: ^0.20.2
+  provider: ^6.1.5+1
+  http: ^1.5.0
+  file_picker: ^10.3.3 # Manteniendo esta versión por estabilidad
+  path_provider: ^2.1.5
+  
+  # Syncfusion - versiones actualizadas
+  syncfusion_flutter_xlsio: ^31.2.2
+  syncfusion_flutter_charts: ^31.2.2
+  syncfusion_flutter_datagrid: ^31.2.2
+  syncfusion_flutter_pdf: ^31.2.2
+  open_file: ^3.5.10
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/
+
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  image_path: "assets/icono.png"
+  min_sdk_android: 21

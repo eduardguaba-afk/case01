@@ -1,0 +1,53 @@
+﻿CASETRACK - INSTRUCCIONES DE INSTALACION
+=========================================
+
+¡IMPORTANTE: Script completamente corregido!
+
+PREREQUISITOS:
+- Docker Desktop instalado y ejecutándose
+- Windows 10/11 o superior
+
+PASOS DE INSTALACION:
+
+1. Extraer todo el contenido de la carpeta "Entrega-Cliente"
+
+2. Ejecutar "scripts\instalar_todo.bat" como Administrador
+   (Click derecho → Ejecutar como administrador)
+
+3. Esperar a que el script complete la instalación
+   - Descargará PostgreSQL 15 (solo 1 imagen)
+   - Importará automáticamente tu base de datos
+
+4. Una vez finalizado, tendrás:
+   - PostgreSQL en: localhost:5432
+   - Base de datos completa cargada y lista
+
+5. Para ejecutar la aplicación Flutter:
+   - Abrir terminal en la carpeta "mi-proyecto"
+   - Ejecutar: flutter pub get
+   - Ejecutar: flutter run
+
+CREDENCIALES DE BASE DE DATOS:
+- Host: localhost
+- Puerto: 5432
+- Usuario: postgres
+- Contraseña: casetrack_password_2024
+- Base de datos: postgres
+
+ARCHIVOS DE CONFIGURACION:
+- docker-compose.yml: Configuración de PostgreSQL
+- .env: Variables de entorno para tu app
+- supabase_completo.sql: Tu base de datos exportada
+
+COMANDOS UTILES:
+- Ver estado: docker-compose ps
+- Ver logs: docker-compose logs
+- Detener: docker-compose down
+- Verificar: scripts\verificar_instalacion.bat
+
+SOLUCION DE PROBLEMAS:
+- Si hay errores, ejecutar: scripts\verificar_instalacion.bat
+- Para reinstalar: docker-compose down -v && scripts\instalar_todo.bat
+- Si los puertos están ocupados, cambiar "5432:5432" por "5433:5432" en docker-compose.yml
+
+NOTA: La primera ejecución descargará PostgreSQL (~300MB).

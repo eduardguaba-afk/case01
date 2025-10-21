@@ -1,0 +1,17 @@
+(
+echo services:
+echo   postgres:
+echo     image: supabase/postgres:15.1.0.109
+echo     environment:
+echo       POSTGRES_PASSWORD: casetrack_password_2024
+echo       POSTGRES_DB: postgres
+echo     ports:
+echo       - "5432:5432"
+echo     volumes:
+echo       - postgres_data:/var/lib/postgresql/data
+echo       - ./00-setup-auth.sql:/docker-entrypoint-initdb.d/00-setup.sql
+echo       - ./supabase_completo.sql:/docker-entrypoint-initdb.d/01-data.sql
+echo 
+echo volumes:
+echo   postgres_data:
+) > docker-compose.yml

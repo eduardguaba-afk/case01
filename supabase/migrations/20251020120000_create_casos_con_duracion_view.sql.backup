@@ -1,0 +1,14 @@
+CREATE OR REPLACE VIEW public.casos_con_duracion AS
+SELECT
+  *,
+  CASE
+    WHEN fecha_inicio IS NOT NULL THEN
+      ROUND(
+        EXTRACT(EPOCH FROM (COALESCE(fecha_cierre, NOW()) - fecha_inicio)) / 86400,
+        2
+      )
+    ELSE
+      NULL
+  END AS duracion_en_dias
+FROM
+  public.casos_disciplinarios;
