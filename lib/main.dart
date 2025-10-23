@@ -26,18 +26,22 @@ import 'package:syncfusion_flutter_charts/charts.dart'; // MOVIDO AQUÍ
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'supabase_service.dart';
 import 'models.dart';
+import 'package:casetrack/database_service.dart';
 
 // --- PUNTO DE ENTRADA DE LA APLICACIÓN ---
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Inicializar formateo de fechas para el idioma español
- await initializeDateFormatting('es', null);
+  await initializeDateFormatting('es', null);
   await Supabase.initialize(
-  url: 'http://localhost:54321',  // ← SOLO para web
-  anonKey: 'sb_publishable_ACOWLzQHLZjBrEguHvfOxg_3BJgxAaH',
-);
+    url: 'https://wiicfkofqjqkkmcoxwuu.supabase.co',
+    anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndpaWNma29mcWpxa2ttY294d3V1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjAwMzg3MTksImV4cCI6MjA3NTYxNDcxOX0.K0nMjs9bwKQ0AqvUouQ54D8k-swOwCYNZAdivNKwHEo',
+  );
 
+
+  // Initialize DatabaseService and connect to PostgreSQL
+  final databaseService = DatabaseService();
+  await databaseService.connect();
 
 
   runApp(const MyApp());
@@ -181,6 +185,7 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _isLoading = false;
   bool _isSignUp = false;
   bool _isPasswordVisible = false;
+  final DatabaseService _databaseService = DatabaseService();
 
   String? _emailValidator(String? v) {
     if (v == null || v.isEmpty) return 'Ingrese email';
@@ -218,7 +223,7 @@ class _LoginScreenState extends State<LoginScreen> {
       debugPrint('raw response: $res');
 
       if (res.user != null) {
-        // Navegar inmediatamente al Home si se autenticó correctamente
+        await _databaseService.syncUser(res.user!); // Sincronizar usuario con la base de datos local
         if (mounted) {
           Navigator.of(context).pushReplacement(
             MaterialPageRoute(builder: (_) => const HomeScreen()),
@@ -281,6 +286,7 @@ class _LoginScreenState extends State<LoginScreen> {
       debugPrint('raw response: $res');
 
       if (res.user != null) {
+        await _databaseService.syncUser(res.user!); // Sincronizar usuario con la base de datos local
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -630,9 +636,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
     final Color azulOscuro = colorScheme.primary;
 
-    return ChangeNotifierProvider(
-      create: (context) => CasosService(),
-      child: Scaffold(
+    return Scaffold(
         appBar: PreferredSize(
           preferredSize: const Size.fromHeight(140.0),
           child: AppBar(
@@ -768,10 +772,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               ],
             ),
           ],
-          onTap: _changeScreen,
-        ).animate().fadeIn(duration: 1000.ms),  
-      ),
-    );
+                    onTap: _changeScreen,
+                  ).animate().fadeIn(duration: 1000.ms),  
+                );
+              
   }
 }
 
@@ -1104,9 +1108,28 @@ class _ResumenEjecutivoScreenAlternativeState extends State<ResumenEjecutivoScre
   Widget build(BuildContext context) {
     super.build(context);
     final casosService = Provider.of<CasosService>(context);
-    if (casosService.casosDisciplinarios.isEmpty) {
+
+    if (casosService.isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
+
+    if (casosService.errorMessage != null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Text(
+            'Error al cargar datos:\n${casosService.errorMessage}',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 16),
+          ),
+        ),
+      );
+    }
+
+    if (casosService.casosDisciplinarios.isEmpty) {
+      return const Center(child: Text('No se encontraron casos para mostrar.'));
+    }
+    
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: SingleChildScrollView(
@@ -1223,11 +1246,11 @@ class _ResumenEjecutivoScreenAlternativeState extends State<ResumenEjecutivoScre
             ),
             const SizedBox(height: 32.0),
 
-            // NUEVO: Gráfico de Áreas Apiladas
+            // Gráfico de Barras de KPIs
             Consumer<CasosService>(
               builder: (context, casosService, child) {
-                final datos = casosService.getDatosGraficoLineas();
-                return _buildStackedAreaChart(context, datos)
+                final datos = casosService.getDatosGraficoKPIs();
+                return _buildKpiBarChart(context, datos)
                     .animate().fadeIn(duration: 700.ms).slideY(begin: 20);
               },
             ),
@@ -1247,34 +1270,14 @@ class _ResumenEjecutivoScreenAlternativeState extends State<ResumenEjecutivoScre
     );
   }
 
-  Widget _buildStackedAreaChart(BuildContext context, Map<String, dynamic> datos) {
-    final List<String> meses = datos['meses'];
-    final List<List<FlSpot>> series = datos['series'];
-
-    List<StackedAreaSeries<_ChartData, String>> chartSeries = [];
-    
-    final List<String> seriesNames = ['Total', 'Activos', 'Cerrados', 'Suspendidos', 'Judicializados'];
-    final List<Color> seriesColors = [
-      const Color(0xFF0A2342), // Total
-      Colors.orange, // Activos
-      Colors.green, // Cerrados
-      Colors.red, // Suspendidos
-      const Color(0xFF8E24AA) // Judicializados
-    ];
-
-    for (int i = 0; i < series.length; i++) {
-      chartSeries.add(
-        StackedAreaSeries<_ChartData, String>(
-          dataSource: series[i].map((spot) => _ChartData(meses[spot.x.toInt()], spot.y)).toList(),
-          xValueMapper: (_ChartData data, _) => data.x,
-          yValueMapper: (_ChartData data, _) => data.y,
-          name: seriesNames[i],
-          color: seriesColors[i],
-        ),
-      );
-    }
+  // NUEVO: Gráfico de barras para mostrar los KPIs principales
+  Widget _buildKpiBarChart(BuildContext context, Map<String, dynamic> datos) {
+    final List<String> labels = datos['labels'];
+    final List<BarChartGroupData> barGroups = datos['barGroups'];
+    final double maxY = datos['maxY'];
 
     return Container(
+      height: 350,
       padding: const EdgeInsets.all(20.0),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -1292,7 +1295,7 @@ class _ResumenEjecutivoScreenAlternativeState extends State<ResumenEjecutivoScre
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Evolución de Métricas Clave',
+            'Resumen de Métricas Clave',
             style: TextStyle(
               fontSize: 18.0,
               fontWeight: FontWeight.w600,
@@ -1301,20 +1304,70 @@ class _ResumenEjecutivoScreenAlternativeState extends State<ResumenEjecutivoScre
           ),
           const SizedBox(height: 8.0),
           Text(
-            'Tendencias comparativas de todas las métricas en los últimos 12 meses',
+            'Comparación de los totales de casos por estado.',
             style: TextStyle(
               fontSize: 14.0,
               color: Colors.grey[600],
             ),
           ),
-          const SizedBox(height: 16.0),
-          Container(
-            height: 300,
-            child: SfCartesianChart(
-              primaryXAxis: CategoryAxis(),
-              legend: Legend(isVisible: true),
-              tooltipBehavior: TooltipBehavior(enable: true),
-              series: chartSeries,
+          const SizedBox(height: 24.0),
+          Expanded(
+            child: BarChart(
+              BarChartData(
+                alignment: BarChartAlignment.spaceAround,
+                barTouchData: BarTouchData(
+                  enabled: true,
+                  touchTooltipData: BarTouchTooltipData(
+                    getTooltipColor: (group) => Colors.white,
+                    tooltipPadding: const EdgeInsets.all(8),
+                    tooltipBorder: BorderSide(color: Colors.grey[300]!),
+                    getTooltipItem: (group, groupIndex, rod, rodIndex) {
+                      final label = labels[groupIndex];
+                      final value = rod.toY.toInt();
+                      return BarTooltipItem(
+                        '$label\n$value caso${value != 1 ? 's' : ''}',
+                        TextStyle(
+                          color: Theme.of(context).primaryColor,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                titlesData: FlTitlesData(
+                  show: true,
+                  bottomTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      getTitlesWidget: (double value, TitleMeta meta) {
+                        final index = value.toInt();
+                        if (index >= 0 && index < labels.length) {
+                          return Padding(
+                            padding: const EdgeInsets.only(top: 4.0),
+                            child: Text(labels[index], style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500)),
+                          );
+                        }
+                        return const Text('');
+                      },
+                      reservedSize: 32,
+                    ),
+                  ),
+                  leftTitles: AxisTitles(
+                    sideTitles: SideTitles(showTitles: true, reservedSize: 40),
+                  ),
+                  topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                ),
+                borderData: FlBorderData(show: false),
+                gridData: FlGridData(
+                  show: true,
+                  drawVerticalLine: false,
+                  horizontalInterval: maxY > 0 ? (maxY / 4).ceilToDouble() : 1,
+                ),
+                barGroups: barGroups,
+                maxY: maxY,
+              ),
             ),
           ),
         ],
@@ -1675,9 +1728,9 @@ class _PanelDeControlScreenState extends State<PanelDeControlScreen> with Automa
   String? _nuevoEstado;
   String? _nuevoProvincia;
   String? _nuevoDireccionOperativa;
-  final TextEditingController _nuevoNombreInvestigadorController = TextEditingController();
   final TextEditingController _nuevoFechaInicioController = TextEditingController();
   final TextEditingController _nuevoFechaCierreController = TextEditingController();
+  final TextEditingController _nuevoInvestigadorAsignadoController = TextEditingController();
 
   // Controladores para edición
   final TextEditingController _editarNumeroCasoController = TextEditingController();
@@ -1691,9 +1744,9 @@ class _PanelDeControlScreenState extends State<PanelDeControlScreen> with Automa
   String? _editarEstado;
   String? _editarProvincia;
   String? _editarDireccionOperativa;
-  final TextEditingController _editarNombreInvestigadorController = TextEditingController();
   final TextEditingController _editarFechaInicioController = TextEditingController();
   final TextEditingController _editarFechaCierreController = TextEditingController();
+  final TextEditingController _editarInvestigadorAsignadoController = TextEditingController();
   CasoDisciplinario? _casoEditando;
 
   // NUEVO: Scroll controller para la tabla
@@ -1729,18 +1782,18 @@ class _PanelDeControlScreenState extends State<PanelDeControlScreen> with Automa
     _nuevoCargoFuncionarioController.dispose();
     _nuevoUnidadController.dispose();
     _nuevoFechaController.dispose();
-    _nuevoNombreInvestigadorController.dispose();
     _nuevoFechaInicioController.dispose();
     _nuevoFechaCierreController.dispose();
+    _nuevoInvestigadorAsignadoController.dispose();
     _editarNumeroCasoController.dispose();
     _editarNombreFuncionarioController.dispose();
     _editarNumeroCedulaController.dispose();
     _editarCargoFuncionarioController.dispose();
     _editarUnidadController.dispose();
     _editarFechaController.dispose();
-    _editarNombreInvestigadorController.dispose();
     _editarFechaInicioController.dispose();
     _editarFechaCierreController.dispose();
+    _editarInvestigadorAsignadoController.dispose();
     _verticalScrollController.dispose();
     _horizontalScrollController.dispose();
     super.dispose();
@@ -1890,9 +1943,9 @@ class _PanelDeControlScreenState extends State<PanelDeControlScreen> with Automa
     _nuevoEstado = null;
     _nuevoProvincia = null;
     _nuevoDireccionOperativa = null;
-    _nuevoNombreInvestigadorController.clear();
     _nuevoFechaInicioController.clear();
     _nuevoFechaCierreController.clear();
+    _nuevoInvestigadorAsignadoController.clear();
 
     showDialog(
       context: context,
@@ -1940,9 +1993,9 @@ class _PanelDeControlScreenState extends State<PanelDeControlScreen> with Automa
                     const SizedBox(height: 12),
                     _buildDateField('Fecha del Caso', _nuevoFechaController, context),
                     const SizedBox(height: 12),
-                    _buildFormField('Nombre del Investigador', _nuevoNombreInvestigadorController),
-                    const SizedBox(height: 12),
                     _buildDateField('Fecha de Inicio', _nuevoFechaInicioController, context),
+                    const SizedBox(height: 12),
+                    _buildFormField('Investigador Asignado', _nuevoInvestigadorAsignadoController),
                     const SizedBox(height: 12),
                     _buildDateField('Fecha de Cierre', _nuevoFechaCierreController, context),
                   ],
@@ -2017,9 +2070,9 @@ class _PanelDeControlScreenState extends State<PanelDeControlScreen> with Automa
       fechaRegistro: DateFormat('dd/MM/yyyy').parse(_nuevoFechaController.text),
       provincia: _nuevoProvincia!,
       direccionOperativa: _nuevoDireccionOperativa!,
-      nombreInvestigadorAsignado: _nuevoNombreInvestigadorController.text,
       fechaInicio: _nuevoFechaInicioController.text.isNotEmpty ? DateFormat('dd/MM/yyyy').parse(_nuevoFechaInicioController.text) : null,
       fechaCierre: _nuevoFechaCierreController.text.isNotEmpty ? DateFormat('dd/MM/yyyy').parse(_nuevoFechaCierreController.text) : null,
+      investigadorAsignado: _nuevoInvestigadorAsignadoController.text,
     );
 
     try {
@@ -2050,10 +2103,9 @@ class _PanelDeControlScreenState extends State<PanelDeControlScreen> with Automa
     _editarFechaController.text = caso.fechaRegistroFormatted;
     _editarProvincia = caso.provincia;
     _editarDireccionOperativa = caso.direccionOperativa;
-    _editarNombreInvestigadorController.text = caso.nombreInvestigadorAsignado ?? '';
     _editarFechaInicioController.text = caso.fechaInicioFormatted;
     _editarFechaCierreController.text = caso.fechaCierreFormatted;
-    _casoEditando = caso;
+    _editarInvestigadorAsignadoController.text = caso.investigadorAsignado ?? '';
 
     showDialog(
       context: context,
@@ -2101,9 +2153,9 @@ class _PanelDeControlScreenState extends State<PanelDeControlScreen> with Automa
                     const SizedBox(height: 12),
                     _buildDateField('Fecha del Caso', _editarFechaController, context),
                     const SizedBox(height: 12),
-                    _buildFormField('Nombre del Investigador', _editarNombreInvestigadorController),
-                    const SizedBox(height: 12),
                     _buildDateField('Fecha de Inicio', _editarFechaInicioController, context),
+                    const SizedBox(height: 12),
+                    _buildFormField('Investigador Asignado', _editarInvestigadorAsignadoController),
                     const SizedBox(height: 12),
                     _buildDateField('Fecha de Cierre', _editarFechaCierreController, context),
                   ],
@@ -2181,9 +2233,9 @@ class _PanelDeControlScreenState extends State<PanelDeControlScreen> with Automa
       fechaRegistro: DateFormat('dd/MM/yyyy').parse(_editarFechaController.text), // CORREGIDO: usar fechaRegistro
       provincia: _editarProvincia,
       direccionOperativa: _editarDireccionOperativa,
-      nombreInvestigadorAsignado: _editarNombreInvestigadorController.text,
       fechaInicio: _editarFechaInicioController.text.isNotEmpty ? DateFormat('dd/MM/yyyy').parse(_editarFechaInicioController.text) : null,
       fechaCierre: _editarFechaCierreController.text.isNotEmpty ? DateFormat('dd/MM/yyyy').parse(_editarFechaCierreController.text) : null,
+      investigadorAsignado: _editarInvestigadorAsignadoController.text,
     );
 
     final casosService = Provider.of<CasosService>(context, listen: false);
@@ -2280,7 +2332,7 @@ class _PanelDeControlScreenState extends State<PanelDeControlScreen> with Automa
   }
 
   // --- WIDGETS REUTILIZABLES PARA FORMULARIOS ---
-  Widget _buildFormField(String label, TextEditingController controller, {bool readOnly = false}) {
+  Widget _buildFormField(String label, TextEditingController controller, {bool readOnly = false, TextInputType? keyboardType}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -2289,6 +2341,7 @@ class _PanelDeControlScreenState extends State<PanelDeControlScreen> with Automa
         TextFormField(
           controller: controller,
           readOnly: readOnly,
+          keyboardType: keyboardType,
           decoration: const InputDecoration(
             border: OutlineInputBorder(),
             contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -3151,12 +3204,48 @@ class _PanelDeControlScreenState extends State<PanelDeControlScreen> with Automa
                                         tooltip: 'Estado actual del caso',
                                       ),
                                     ),
-                        DataColumn(label: Text('Fecha de Ingreso')),
-                        DataColumn(label: Text('Nombre del Investigador Asignado')),
-                        DataColumn(label: Text('Fecha de Inicio')),
-                        DataColumn(label: Text('Fecha de Cierre')),
-                        DataColumn(label: Text('Duración en días')),
-                        DataColumn(label: Text('Acciones')),
+                                    DataColumn(
+                                      label: _EnhancedTableHeader(
+                                        icon: Icons.calendar_today_outlined,
+                                        text: 'FECHA REGISTRO',
+                                        tooltip: 'Fecha de registro del caso',
+                                      ),
+                                    ),
+                                    DataColumn(
+                                      label: _EnhancedTableHeader(
+                                        icon: Icons.play_arrow_outlined,
+                                        text: 'FECHA DE INICIO',
+                                        tooltip: 'Fecha de inicio de la investigación',
+                                      ),
+                                    ),
+                                    DataColumn(
+                                      label: _EnhancedTableHeader(
+                                        icon: Icons.stop_outlined,
+                                        text: 'FECHA DE CIERRE',
+                                        tooltip: 'Fecha de cierre del caso',
+                                      ),
+                                    ),
+                                    DataColumn(
+                                      label: _EnhancedTableHeader(
+                                        icon: Icons.person_search,
+                                        text: 'INVESTIGADOR ASIGNADO',
+                                        tooltip: 'Investigador asignado al caso',
+                                      ),
+                                    ),
+                                    DataColumn(
+                                      label: _EnhancedTableHeader(
+                                        icon: Icons.timer,
+                                        text: 'TIEMPO ASIGNADO (DÍAS)',
+                                        tooltip: 'Tiempo asignado para la investigación en días',
+                                      ),
+                                    ),
+                                    DataColumn(
+                                      label: _EnhancedTableHeader(
+                                        icon: Icons.more_vert_outlined,
+                                        text: 'ACCIONES',
+                                        tooltip: 'Operaciones disponibles para el caso',
+                                      ),
+                                    ),
                                   ],
                                   rows: _filteredCasos.asMap().entries.map((entry) {
                                     final index = entry.key;
@@ -3330,11 +3419,71 @@ class _PanelDeControlScreenState extends State<PanelDeControlScreen> with Automa
                                             ),
                                           ),
                                         ),
-                            DataCell(Text(caso.fechaRegistroFormatted)),
-                            DataCell(Text(caso.nombreInvestigadorAsignado ?? '')),
-                            DataCell(Text(caso.fechaInicioFormatted)),
-                            DataCell(Text(caso.fechaCierreFormatted)),
-                            DataCell(Text(caso.duracionEnDias?.toStringAsFixed(2) ?? '')),
+                                        DataCell(
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                            decoration: BoxDecoration(
+                                              color: Colors.grey[50],
+                                              borderRadius: BorderRadius.circular(4),
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Icon(Icons.calendar_today, size: 12, color: Colors.grey[600]),
+                                                const SizedBox(width: 4),
+                                                Text(caso.fechaRegistroFormatted, style: TextStyle(fontSize: 11, color: Colors.grey[700])), // CORREGIDO
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                        DataCell(
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                            child: Text(
+                                              caso.fechaInicioFormatted,
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                color: Colors.grey[700],
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                        DataCell(
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                            child: Text(
+                                              caso.fechaCierreFormatted,
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                color: Colors.grey[700],
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                        DataCell(
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                            child: Text(
+                                              caso.investigadorAsignado ?? '',
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                color: Colors.grey[700],
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                        DataCell(
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                            child: Text(
+                                              caso.diasTranscurridos?.toString() ?? '',
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                color: Colors.grey[700],
+                                              ),
+                                            ),
+                                          ),
+                                        ),
                                         // NUEVO: CELDA DE ACCIONES REFACTORIZADA CON CONSUMER
                                         DataCell(
                                           Consumer<CasosService>(

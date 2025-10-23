@@ -17,8 +17,9 @@ class CasoDisciplinario {
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final String? userId;
-  final String? nombreInvestigadorAsignado;
   final DateTime? fechaInicio;
+  final String? investigadorAsignado; // <-- AÑADIDO
+  final int? tiempoAsignado; // <-- AÑADIDO
   final double? duracionEnDias;
 
   CasoDisciplinario({
@@ -38,20 +39,34 @@ class CasoDisciplinario {
     this.createdAt,
     this.updatedAt,
     this.userId,
-    this.nombreInvestigadorAsignado,
     this.fechaInicio,
+    this.investigadorAsignado, // <-- AÑADIDO
+    this.tiempoAsignado, // <-- AÑADIDO
     this.duracionEnDias,
   });
+
+  int? get diasTranscurridos {
+    if (fechaInicio != null && fechaCierre == null) {
+      return DateTime.now().difference(fechaInicio!).inDays;
+    }
+    return tiempoAsignado;
+  }
 
   factory CasoDisciplinario.fromJson(Map<String, dynamic> json) {
     DateTime? _toDate(dynamic v) {
       if (v == null) return null;
       if (v is DateTime) return v;
-      try {
-        return DateTime.parse(v.toString());
-      } catch (_) {
+      if (v is String) {
+        // Try ISO 8601 format first (default and most common)
+        try { return DateTime.parse(v); } catch (_) {}
+        // Try common database timestamp format without timezone
+        try { return DateFormat("yyyy-MM-dd HH:mm:ss").parse(v); } catch (_) {}
+        // If all parsing attempts fail, log it and return null
+        print('DEBUG: Failed to parse date string: $v');
         return null;
       }
+      // If it's not a String, DateTime, or null, we can't handle it.
+      return null;
     }
 
     return CasoDisciplinario(
@@ -71,8 +86,9 @@ class CasoDisciplinario {
       createdAt: _toDate(json['created_at']),
       updatedAt: _toDate(json['updated_at']),
       userId: json['user_id']?.toString(),
-      nombreInvestigadorAsignado: json['nombre_investigador_asignado'] as String?,
       fechaInicio: _toDate(json['fecha_inicio']),
+      investigadorAsignado: json['investigador_asignado'] as String?, // <-- AÑADIDO
+      tiempoAsignado: (json['tiempo_asignado'] as num?)?.toInt(), // <-- AÑADIDO
       duracionEnDias: (json['duracion_en_dias'] as num?)?.toDouble(),
     );
   }
@@ -95,8 +111,9 @@ class CasoDisciplinario {
       'fecha_cierre': _iso(fechaCierre),
       'estado': estado,
       if (userId != null) 'user_id': userId,
-      'nombre_investigador_asignado': nombreInvestigadorAsignado,
       'fecha_inicio': _iso(fechaInicio),
+      'investigador_asignado': investigadorAsignado, // <-- AÑADIDO
+      'tiempo_asignado': tiempoAsignado, // <-- AÑADIDO
     };
   }
 
@@ -135,8 +152,9 @@ class CasoDisciplinario {
     DateTime? createdAt,
     DateTime? updatedAt,
     String? userId,
-    String? nombreInvestigadorAsignado,
     DateTime? fechaInicio,
+    String? investigadorAsignado, // <-- AÑADIDO
+    int? tiempoAsignado, // <-- AÑADIDO
     double? duracionEnDias,
   }) {
     return CasoDisciplinario(
@@ -156,8 +174,9 @@ class CasoDisciplinario {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       userId: userId ?? this.userId,
-      nombreInvestigadorAsignado: nombreInvestigadorAsignado ?? this.nombreInvestigadorAsignado,
       fechaInicio: fechaInicio ?? this.fechaInicio,
+      investigadorAsignado: investigadorAsignado ?? this.investigadorAsignado, // <-- AÑADIDO
+      tiempoAsignado: tiempoAsignado ?? this.tiempoAsignado, // <-- AÑADIDO
       duracionEnDias: duracionEnDias ?? this.duracionEnDias,
     );
   }

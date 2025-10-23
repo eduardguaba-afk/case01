@@ -5,7 +5,8 @@ import 'models.dart';
 
 class SupabaseService {
   final SupabaseClient _client = Supabase.instance.client;
-  final String _table = 'casos_con_duracion';
+  final String _view = 'casos_con_duracion';
+  final String _table = 'casos_disciplinarios';
 
   SupabaseService();
 
@@ -55,7 +56,7 @@ class SupabaseService {
 
   Future<List<CasoDisciplinario>> getCasos() async {
     try {
-      final res = await _client.from(_table).select().order('created_at', ascending: false);
+      final res = await _client.from(_view).select().order('created_at', ascending: false);
       final rows = _normalizeSelectResult(res);
       return rows.map((e) => CasoDisciplinario.fromJson(e)).toList();
     } catch (e, st) {
@@ -67,7 +68,7 @@ class SupabaseService {
   Future<List<CasoDisciplinario>> getCasosActivos() async {
     try {
       final res = await _client
-          .from(_table)
+          .from(_view)
           .select()
           .eq('eliminado', false)
           .order('fecha_registro', ascending: false);

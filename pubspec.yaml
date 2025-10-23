@@ -34,6 +34,7 @@ dependencies:
   syncfusion_flutter_datagrid: ^31.2.2
   syncfusion_flutter_pdf: ^31.2.2
   open_file: ^3.5.10
+  postgres: ^3.5.8
 
 dev_dependencies:
   flutter_test:
@@ -45,6 +46,8 @@ flutter:
   uses-material-design: true
   assets:
     - assets/
+    - lib/sql/
+    - .env
 
 flutter_launcher_icons:
   android: "launcher_icon"
