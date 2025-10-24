@@ -18,20 +18,55 @@ class AnalisisGeograficoScreen extends StatefulWidget {
       _AnalisisGeograficoScreenState();
 }
 
-class _AnalisisGeograficoScreenState extends State<AnalisisGeograficoScreen> with AutomaticKeepAliveClientMixin {
+class _AnalisisGeograficoScreenState extends State<AnalisisGeograficoScreen>
+    with AutomaticKeepAliveClientMixin {
+  String _selectedMetric =
+      'totalCasos'; // Opciones: totalCasos, tasaCriticalidad, duracionPromedio
+
   @override
   bool get wantKeepAlive => true;
 
   // LISTA COMPLETA DE LAS 38 PROVINCIAS
   final List<String> _todasLasProvincias = [
     'Todas',
-    'Azua', 'Bahoruco', 'Barahona', 'Dajabón', 'Distrito Nacional', 'Duarte',
-    'El Seibo', 'Elías Piña', 'Espaillat', 'Hato Mayor', 'Hermanas Mirabal',
-    'Independencia', 'La Altagracia', 'La Romana', 'La Vega', 'María Trinidad Sánchez',
-    'Monseñor Nouel', 'Monte Cristi', 'Monte Plata', 'Pedernales', 'Peravia',
-    'Puerto Plata', 'Samaná', 'San Cristóbal', 'San José de Ocoa', 'San Juan',
-    'San Pedro de Macorís', 'Sánchez Ramírez', 'Santiago', 'Santo Domingo', 'Santiago Rodríguez', 'Valverde',
-    'Boca Chica', 'Punta Cana', 'Jarabacoa', 'Constanza', 'Las Terrenas', 'Cabarete'
+    'Azua',
+    'Bahoruco',
+    'Barahona',
+    'Dajabón',
+    'Distrito Nacional',
+    'Duarte',
+    'El Seibo',
+    'Elías Piña',
+    'Espaillat',
+    'Hato Mayor',
+    'Hermanas Mirabal',
+    'Independencia',
+    'La Altagracia',
+    'La Romana',
+    'La Vega',
+    'María Trinidad Sánchez',
+    'Monseñor Nouel',
+    'Monte Cristi',
+    'Monte Plata',
+    'Pedernales',
+    'Peravia',
+    'Puerto Plata',
+    'Samaná',
+    'San Cristóbal',
+    'San José de Ocoa',
+    'San Juan',
+    'San Pedro de Macorís',
+    'Sánchez Ramírez',
+    'Santiago',
+    'Santo Domingo',
+    'Santiago Rodríguez',
+    'Valverde',
+    'Boca Chica',
+    'Punta Cana',
+    'Jarabacoa',
+    'Constanza',
+    'Las Terrenas',
+    'Cabarete'
   ];
 
   @override
@@ -48,7 +83,8 @@ class _AnalisisGeograficoScreenState extends State<AnalisisGeograficoScreen> wit
     return Consumer<CasosService>(
       builder: (context, casosService, child) {
         if (casosService.selectedProvinciaMapa == null) {
-          return const SizedBox.shrink(); // No ocupa espacio si no hay nada seleccionado
+          return const SizedBox
+              .shrink(); // No ocupa espacio si no hay nada seleccionado
         }
 
         return Padding(
@@ -157,7 +193,8 @@ class _AnalisisGeograficoScreenState extends State<AnalisisGeograficoScreen> wit
             TextButton(
               onPressed: () {
                 Navigator.of(context).pop();
-                final casosService = Provider.of<CasosService>(context, listen: false);
+                final casosService =
+                    Provider.of<CasosService>(context, listen: false);
                 casosService.ocultarAlertaProvinciaSinDatos();
               },
               child: const Text('Entendido'),
@@ -165,7 +202,8 @@ class _AnalisisGeograficoScreenState extends State<AnalisisGeograficoScreen> wit
             TextButton(
               onPressed: () {
                 Navigator.of(context).pop();
-                final casosService = Provider.of<CasosService>(context, listen: false);
+                final casosService =
+                    Provider.of<CasosService>(context, listen: false);
                 casosService.clearFiltroBarChart();
               },
               child: const Text('Ver Todas'),
@@ -180,14 +218,16 @@ class _AnalisisGeograficoScreenState extends State<AnalisisGeograficoScreen> wit
   Widget _buildAlertaProvinciaSinDatos() {
     return Consumer<CasosService>(
       builder: (context, casosService, child) {
-        if (!casosService.mostrarAlertaProvinciaSinDatos || casosService.provinciaSinDatos == null) {
+        if (!casosService.mostrarAlertaProvinciaSinDatos ||
+            casosService.provinciaSinDatos == null) {
           return const SizedBox();
         }
 
         // Usar WidgetsBinding para mostrar el modal después de que se construya el árbol
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (casosService.mostrarAlertaProvinciaSinDatos) {
-            _mostrarModalProvinciaSinDatos(context, casosService.provinciaSinDatos!);
+            _mostrarModalProvinciaSinDatos(
+                context, casosService.provinciaSinDatos!);
           }
         });
 
@@ -239,7 +279,8 @@ class _AnalisisGeograficoScreenState extends State<AnalisisGeograficoScreen> wit
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
                       color: Color(0xFF0A2342).withOpacity(0.1),
                       borderRadius: BorderRadius.circular(16),
@@ -250,10 +291,10 @@ class _AnalisisGeograficoScreenState extends State<AnalisisGeograficoScreen> wit
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: Color(0xFF0A2342),
+                      ),
                     ),
                   ),
-                  ),
-            ],
+                ],
               ),
               const SizedBox(height: 8),
               Text(
@@ -300,7 +341,8 @@ class _AnalisisGeograficoScreenState extends State<AnalisisGeograficoScreen> wit
                         },
                         decoration: const InputDecoration(
                           isDense: true,
-                          contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          contentPadding:
+                              EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                           border: OutlineInputBorder(),
                         ),
                       ),
@@ -334,7 +376,8 @@ class _AnalisisGeograficoScreenState extends State<AnalisisGeograficoScreen> wit
                         ),
                         const SizedBox(height: 16),
                         Text(
-                          casosService.provinciaBarChart != null && casosService.provinciaBarChart != 'Todas'
+                          casosService.provinciaBarChart != null &&
+                                  casosService.provinciaBarChart != 'Todas'
                               ? 'No hay casos registrados para la provincia seleccionada'
                               : 'No hay datos disponibles para mostrar',
                           style: TextStyle(
@@ -354,7 +397,8 @@ class _AnalisisGeograficoScreenState extends State<AnalisisGeograficoScreen> wit
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 16),
-                        if (casosService.provinciaBarChart != null && casosService.provinciaBarChart != 'Todas')
+                        if (casosService.provinciaBarChart != null &&
+                            casosService.provinciaBarChart != 'Todas')
                           ElevatedButton(
                             onPressed: () {
                               casosService.clearFiltroBarChart();
@@ -398,28 +442,28 @@ class _AnalisisGeograficoScreenState extends State<AnalisisGeograficoScreen> wit
                             showTitles: true,
                             getTitlesWidget: (double value, TitleMeta meta) {
                               final index = value.toInt();
-                              
+
                               if (index >= 0 && index < provincias.length) {
-                                                              return SideTitleWidget(
-                                                                meta: meta,
-                                                                space: 4,
-                                                                child: Padding(
-                                                                  padding: const EdgeInsets.only(top: 8.0),
-                                                                  child: Text(
-                                                                    provincias[index],
-                                                                    style: TextStyle(
-                                                                      fontSize: 10,
-                                                                      color: Colors.grey[700],
-                                                                      fontWeight: FontWeight.w500,
-                                                                    ),
-                                                                    textAlign: TextAlign.center,
-                                                                    maxLines: 2,
-                                                                    overflow: TextOverflow.ellipsis,
-                                                                  ),
-                                                                ),
-                                                              );
-                                                            }
-                              
+                                return SideTitleWidget(
+                                  meta: meta,
+                                  space: 4,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(top: 8.0),
+                                    child: Text(
+                                      provincias[index],
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        color: Colors.grey[700],
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                );
+                              }
+
                               return const Text('');
                             },
                             reservedSize: 42,
@@ -462,7 +506,8 @@ class _AnalisisGeograficoScreenState extends State<AnalisisGeograficoScreen> wit
                         show: true,
                         drawVerticalLine: false,
                         // CORRECCIÓN: Asegurar que el intervalo no sea cero
-                        horizontalInterval: maxY > 0 ? (maxY > 10 ? (maxY / 5) : 1) : 1,
+                        horizontalInterval:
+                            maxY > 0 ? (maxY > 10 ? (maxY / 5) : 1) : 1,
                         getDrawingHorizontalLine: (value) {
                           return FlLine(
                             color: Colors.grey[100],
@@ -501,7 +546,8 @@ class _AnalisisGeograficoScreenState extends State<AnalisisGeograficoScreen> wit
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.info_outline, size: 16, color: Colors.grey[600]),
+                      Icon(Icons.info_outline,
+                          size: 16, color: Colors.grey[600]),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -529,11 +575,15 @@ class _AnalisisGeograficoScreenState extends State<AnalisisGeograficoScreen> wit
         final datos = casosService.getDatosGraficoCircular();
         final bool tieneDatos = datos['tieneDatos'] ?? false;
         final int totalCasos = datos['totalCasos'] ?? 0;
-        
+
         // CORRECCIÓN: Asegurar que sections sea explícitamente List<PieChartSectionData>
-        final List<PieChartSectionData> sections = (datos['sections'] as List<dynamic>?)?.cast<PieChartSectionData>() ?? [];
-        
-        final Map<String, int> casosPorTipoFalta = datos['casosPorTipoFalta'] ?? {};
+        final List<PieChartSectionData> sections =
+            (datos['sections'] as List<dynamic>?)
+                    ?.cast<PieChartSectionData>() ??
+                [];
+
+        final Map<String, int> casosPorTipoFalta =
+            datos['casosPorTipoFalta'] ?? {};
 
         return Container(
           height: 500,
@@ -567,7 +617,8 @@ class _AnalisisGeograficoScreenState extends State<AnalisisGeograficoScreen> wit
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
                       color: Color(0xFF0A2342).withOpacity(0.1),
                       borderRadius: BorderRadius.circular(16),
@@ -603,7 +654,8 @@ class _AnalisisGeograficoScreenState extends State<AnalisisGeograficoScreen> wit
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.location_on_outlined, size: 16, color: Colors.grey[600]),
+                    Icon(Icons.location_on_outlined,
+                        size: 16, color: Colors.grey[600]),
                     const SizedBox(width: 8),
                     Text(
                       'Filtrar por provincia:',
@@ -616,7 +668,8 @@ class _AnalisisGeograficoScreenState extends State<AnalisisGeograficoScreen> wit
                     const SizedBox(width: 12),
                     Expanded(
                       child: DropdownButtonFormField<String>(
-                        initialValue: casosService.selectedProvinciaGraficoCircular,
+                        initialValue:
+                            casosService.selectedProvinciaGraficoCircular,
                         items: _todasLasProvincias.map((provincia) {
                           return DropdownMenuItem(
                             value: provincia,
@@ -624,11 +677,13 @@ class _AnalisisGeograficoScreenState extends State<AnalisisGeograficoScreen> wit
                           );
                         }).toList(),
                         onChanged: (String? newValue) {
-                          casosService.setSelectedProvinciaGraficoCircular(newValue);
+                          casosService
+                              .setSelectedProvinciaGraficoCircular(newValue);
                         },
                         decoration: const InputDecoration(
                           isDense: true,
-                          contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          contentPadding:
+                              EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                           border: OutlineInputBorder(),
                         ),
                       ),
@@ -711,11 +766,14 @@ class _AnalisisGeograficoScreenState extends State<AnalisisGeograficoScreen> wit
                           mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _buildLeyendaItem('Muy Grave', Colors.red, casosPorTipoFalta['Muy Grave'] ?? 0),
+                            _buildLeyendaItem('Muy Grave', Colors.red,
+                                casosPorTipoFalta['Muy Grave'] ?? 0),
                             const SizedBox(height: 12),
-                            _buildLeyendaItem('Grave', Colors.orange, casosPorTipoFalta['Grave'] ?? 0),
+                            _buildLeyendaItem('Grave', Colors.orange,
+                                casosPorTipoFalta['Grave'] ?? 0),
                             const SizedBox(height: 12),
-                            _buildLeyendaItem('Leve', Colors.green, casosPorTipoFalta['Leve'] ?? 0),
+                            _buildLeyendaItem('Leve', Colors.green,
+                                casosPorTipoFalta['Leve'] ?? 0),
                           ],
                         ),
                       ),
@@ -833,7 +891,8 @@ class _AnalisisGeograficoScreenState extends State<AnalisisGeograficoScreen> wit
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
                       color: Color(0xFF0A2342).withOpacity(0.1),
                       borderRadius: BorderRadius.circular(16),
@@ -894,7 +953,8 @@ class _AnalisisGeograficoScreenState extends State<AnalisisGeograficoScreen> wit
                         },
                         decoration: const InputDecoration(
                           isDense: true,
-                          contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          contentPadding:
+                              EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                           border: OutlineInputBorder(),
                         ),
                       ),
@@ -928,7 +988,8 @@ class _AnalisisGeograficoScreenState extends State<AnalisisGeograficoScreen> wit
                         ),
                         const SizedBox(height: 16),
                         Text(
-                          casosService.provinciaBarChart != null && casosService.provinciaBarChart != 'Todas'
+                          casosService.provinciaBarChart != null &&
+                                  casosService.provinciaBarChart != 'Todas'
                               ? 'No hay casos registrados para la provincia seleccionada'
                               : 'No hay datos disponibles para mostrar',
                           style: TextStyle(
@@ -948,7 +1009,8 @@ class _AnalisisGeograficoScreenState extends State<AnalisisGeograficoScreen> wit
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 16),
-                        if (casosService.provinciaBarChart != null && casosService.provinciaBarChart != 'Todas')
+                        if (casosService.provinciaBarChart != null &&
+                            casosService.provinciaBarChart != 'Todas')
                           ElevatedButton(
                             onPressed: () {
                               casosService.clearFiltroBarChart();
@@ -992,28 +1054,28 @@ class _AnalisisGeograficoScreenState extends State<AnalisisGeograficoScreen> wit
                             showTitles: true,
                             getTitlesWidget: (double value, TitleMeta meta) {
                               final index = value.toInt();
-                              
+
                               if (index >= 0 && index < direcciones.length) {
-                                                              return SideTitleWidget(
-                                                                meta: meta,
-                                                                space: 4,
-                                                                child: Padding(
-                                                                  padding: const EdgeInsets.only(top: 8.0),
-                                                                  child: Text(
-                                                                    direcciones[index],
-                                                                    style: TextStyle(
-                                                                      fontSize: 10,
-                                                                      color: Colors.grey[700],
-                                                                      fontWeight: FontWeight.w500,
-                                                                    ),
-                                                                    textAlign: TextAlign.center,
-                                                                    maxLines: 2,
-                                                                    overflow: TextOverflow.ellipsis,
-                                                                  ),
-                                                                ),
-                                                              );
-                                                            }
-                              
+                                return SideTitleWidget(
+                                  meta: meta,
+                                  space: 4,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(top: 8.0),
+                                    child: Text(
+                                      direcciones[index],
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        color: Colors.grey[700],
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                );
+                              }
+
                               return const Text('');
                             },
                             reservedSize: 42,
@@ -1056,7 +1118,8 @@ class _AnalisisGeograficoScreenState extends State<AnalisisGeograficoScreen> wit
                         show: true,
                         drawVerticalLine: false,
                         // CORRECCIÓN: Asegurar que el intervalo no sea cero
-                        horizontalInterval: maxY > 0 ? (maxY > 10 ? (maxY / 5) : 1) : 1,
+                        horizontalInterval:
+                            maxY > 0 ? (maxY > 10 ? (maxY / 5) : 1) : 1,
                         getDrawingHorizontalLine: (value) {
                           return FlLine(
                             color: Colors.grey[100],
@@ -1095,7 +1158,8 @@ class _AnalisisGeograficoScreenState extends State<AnalisisGeograficoScreen> wit
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.info_outline, size: 16, color: Colors.grey[600]),
+                      Icon(Icons.info_outline,
+                          size: 16, color: Colors.grey[600]),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -1155,7 +1219,9 @@ class _AnalisisGeograficoScreenState extends State<AnalisisGeograficoScreen> wit
               ),
               const SizedBox(height: 16.0),
               DropdownButtonFormField<String>(
-                value: casosService.provinciasFiltro.isEmpty ? 'Todas' : casosService.provinciasFiltro.first,
+                value: casosService.provinciasFiltro.isEmpty
+                    ? 'Todas'
+                    : casosService.provinciasFiltro.first,
                 items: _todasLasProvincias.map((provincia) {
                   return DropdownMenuItem(
                     value: provincia,
@@ -1171,7 +1237,8 @@ class _AnalisisGeograficoScreenState extends State<AnalisisGeograficoScreen> wit
                 },
                 decoration: const InputDecoration(
                   border: OutlineInputBorder(),
-                  contentPadding: EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
+                  contentPadding:
+                      EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
                 ),
               ),
             ],
@@ -1193,6 +1260,35 @@ class _AnalisisGeograficoScreenState extends State<AnalisisGeograficoScreen> wit
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(0, 0, 0, 24.0),
+              child: DropdownButtonFormField<String>(
+                value: _selectedMetric,
+                decoration: const InputDecoration(
+                  labelText: 'Métrica del Mapa de Calor',
+                  border: OutlineInputBorder(),
+                  fillColor: Colors.white,
+                  filled: true,
+                ),
+                items: const [
+                  DropdownMenuItem(
+                      value: 'totalCasos', child: Text('Total de Casos')),
+                  DropdownMenuItem(
+                      value: 'tasaCriticalidad',
+                      child: Text('Tasa de Criticalidad (%)')),
+                  DropdownMenuItem(
+                      value: 'duracionPromedio',
+                      child: Text('Duración Promedio (Días)')),
+                ],
+                onChanged: (String? newValue) {
+                  if (newValue != null) {
+                    setState(() {
+                      _selectedMetric = newValue;
+                    });
+                  }
+                },
+              ),
+            ),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1235,52 +1331,88 @@ class _AnalisisGeograficoScreenState extends State<AnalisisGeograficoScreen> wit
                               _buildMetricCard(
                                 iconData: Icons.assignment_outlined,
                                 iconColor: Color(0xFF003366),
-                                value: casosService.totalCasosGeograficos.toString(),
+                                value: casosService.totalCasosGeograficos
+                                    .toString(),
                                 label: "Total de Casos",
-                                trendPercentage: casosService.tendenciaCasosGeograficos,
-                                isPositiveTrend: casosService.tendenciaCasosGeograficos.startsWith('+'),
+                                trendPercentage:
+                                    casosService.tendenciaCasosGeograficos,
+                                isPositiveTrend: casosService
+                                    .tendenciaCasosGeograficos
+                                    .startsWith('+'),
                                 backgroundColor: Color(0xFFE3F2FD),
-                              ).animate().fadeIn(duration: 400.ms).slideY(begin: 20),
+                              )
+                                  .animate()
+                                  .fadeIn(duration: 400.ms)
+                                  .slideY(begin: 20),
                               SizedBox(height: 16),
                               _buildMetricCard(
                                 iconData: Icons.work_outline,
                                 iconColor: Color(0xFF4527A0),
-                                value: casosService.casosActivosGeograficos.toString(),
+                                value: casosService.casosActivosGeograficos
+                                    .toString(),
                                 label: "Casos Activos",
-                                trendPercentage: casosService.tendenciaCasosActivos,
-                                isPositiveTrend: casosService.tendenciaCasosActivos.startsWith('+'),
+                                trendPercentage:
+                                    casosService.tendenciaCasosActivos,
+                                isPositiveTrend: casosService
+                                    .tendenciaCasosActivos
+                                    .startsWith('+'),
                                 backgroundColor: Color(0xFFEDE7F6),
-                              ).animate().fadeIn(duration: 500.ms).slideY(begin: 20),
+                              )
+                                  .animate()
+                                  .fadeIn(duration: 500.ms)
+                                  .slideY(begin: 20),
                               SizedBox(height: 16),
                               _buildMetricCard(
                                 iconData: Icons.pause_circle_outline,
                                 iconColor: Color(0xFFFF9800),
-                                value: casosService.casosSuspendidosGeograficos.toString(),
+                                value: casosService.casosSuspendidosGeograficos
+                                    .toString(),
                                 label: "Casos Suspendidos",
-                                trendPercentage: casosService.tendenciaCasosSuspendidos,
-                                isPositiveTrend: casosService.tendenciaCasosSuspendidos.startsWith('+'),
+                                trendPercentage:
+                                    casosService.tendenciaCasosSuspendidos,
+                                isPositiveTrend: casosService
+                                    .tendenciaCasosSuspendidos
+                                    .startsWith('+'),
                                 backgroundColor: Color(0xFFFFF3E0),
-                              ).animate().fadeIn(duration: 550.ms).slideY(begin: 20),
+                              )
+                                  .animate()
+                                  .fadeIn(duration: 550.ms)
+                                  .slideY(begin: 20),
                               SizedBox(height: 16),
                               _buildMetricCard(
                                 iconData: Icons.check_circle_outlined,
                                 iconColor: Color(0xFF2E7D32),
-                                value: casosService.casosCerradosGeograficos.toString(),
+                                value: casosService.casosCerradosGeograficos
+                                    .toString(),
                                 label: "Casos Cerrados",
-                                trendPercentage: casosService.tendenciaCasosCerrados,
-                                isPositiveTrend: casosService.tendenciaCasosCerrados.startsWith('+'),
+                                trendPercentage:
+                                    casosService.tendenciaCasosCerrados,
+                                isPositiveTrend: casosService
+                                    .tendenciaCasosCerrados
+                                    .startsWith('+'),
                                 backgroundColor: Color(0xFFE8F5E9),
-                              ).animate().fadeIn(duration: 600.ms).slideY(begin: 20),
+                              )
+                                  .animate()
+                                  .fadeIn(duration: 600.ms)
+                                  .slideY(begin: 20),
                               SizedBox(height: 16),
                               _buildMetricCard(
                                 iconData: Icons.gavel_rounded,
                                 iconColor: Color(0xFF8E24AA),
-                                value: casosService.casosJudicializadosGeograficos.toString(),
+                                value: casosService
+                                    .casosJudicializadosGeograficos
+                                    .toString(),
                                 label: "Casos Judicializados",
-                                trendPercentage: casosService.tendenciaCasosJudicializados,
-                                isPositiveTrend: casosService.tendenciaCasosJudicializados.startsWith('+'),
+                                trendPercentage:
+                                    casosService.tendenciaCasosJudicializados,
+                                isPositiveTrend: casosService
+                                    .tendenciaCasosJudicializados
+                                    .startsWith('+'),
                                 backgroundColor: Color(0xFFF3E5F5),
-                              ).animate().fadeIn(duration: 650.ms).slideY(begin: 20),
+                              )
+                                  .animate()
+                                  .fadeIn(duration: 650.ms)
+                                  .slideY(begin: 20),
                             ],
                           )
                         : Row(
@@ -1291,60 +1423,97 @@ class _AnalisisGeograficoScreenState extends State<AnalisisGeograficoScreen> wit
                                 child: _buildMetricCard(
                                   iconData: Icons.assignment_outlined,
                                   iconColor: Color(0xFF003366),
-                                  value: casosService.totalCasosGeograficos.toString(),
+                                  value: casosService.totalCasosGeograficos
+                                      .toString(),
                                   label: "Total de Casos",
-                                  trendPercentage: casosService.tendenciaCasosGeograficos,
-                                  isPositiveTrend: casosService.tendenciaCasosGeograficos.startsWith('+'),
+                                  trendPercentage:
+                                      casosService.tendenciaCasosGeograficos,
+                                  isPositiveTrend: casosService
+                                      .tendenciaCasosGeograficos
+                                      .startsWith('+'),
                                   backgroundColor: Color(0xFFE3F2FD),
-                                ).animate().fadeIn(duration: 400.ms).slideX(begin: -20),
+                                )
+                                    .animate()
+                                    .fadeIn(duration: 400.ms)
+                                    .slideX(begin: -20),
                               ),
                               SizedBox(width: 16),
                               Expanded(
                                 child: _buildMetricCard(
                                   iconData: Icons.work_outline,
                                   iconColor: Color(0xFF4527A0),
-                                  value: casosService.casosActivosGeograficos.toString(),
+                                  value: casosService.casosActivosGeograficos
+                                      .toString(),
                                   label: "Casos Activos",
-                                  trendPercentage: casosService.tendenciaCasosActivos,
-                                  isPositiveTrend: casosService.tendenciaCasosActivos.startsWith('+'),
+                                  trendPercentage:
+                                      casosService.tendenciaCasosActivos,
+                                  isPositiveTrend: casosService
+                                      .tendenciaCasosActivos
+                                      .startsWith('+'),
                                   backgroundColor: Color(0xFFEDE7F6),
-                                ).animate().fadeIn(duration: 500.ms).slideX(begin: -20),
+                                )
+                                    .animate()
+                                    .fadeIn(duration: 500.ms)
+                                    .slideX(begin: -20),
                               ),
                               SizedBox(width: 16),
                               Expanded(
                                 child: _buildMetricCard(
                                   iconData: Icons.pause_circle_outline,
                                   iconColor: Color(0xFFFF9800),
-                                  value: casosService.casosSuspendidosGeograficos.toString(),
+                                  value: casosService
+                                      .casosSuspendidosGeograficos
+                                      .toString(),
                                   label: "Casos Suspendidos",
-                                  trendPercentage: casosService.tendenciaCasosSuspendidos,
-                                  isPositiveTrend: casosService.tendenciaCasosSuspendidos.startsWith('+'),
+                                  trendPercentage:
+                                      casosService.tendenciaCasosSuspendidos,
+                                  isPositiveTrend: casosService
+                                      .tendenciaCasosSuspendidos
+                                      .startsWith('+'),
                                   backgroundColor: Color(0xFFFFF3E0),
-                                ).animate().fadeIn(duration: 550.ms).slideX(begin: -20),
+                                )
+                                    .animate()
+                                    .fadeIn(duration: 550.ms)
+                                    .slideX(begin: -20),
                               ),
                               SizedBox(width: 16),
                               Expanded(
                                 child: _buildMetricCard(
                                   iconData: Icons.check_circle_outlined,
                                   iconColor: Color(0xFF2E7D32),
-                                  value: casosService.casosCerradosGeograficos.toString(),
+                                  value: casosService.casosCerradosGeograficos
+                                      .toString(),
                                   label: "Casos Cerrados",
-                                  trendPercentage: casosService.tendenciaCasosCerrados,
-                                  isPositiveTrend: casosService.tendenciaCasosCerrados.startsWith('+'),
+                                  trendPercentage:
+                                      casosService.tendenciaCasosCerrados,
+                                  isPositiveTrend: casosService
+                                      .tendenciaCasosCerrados
+                                      .startsWith('+'),
                                   backgroundColor: Color(0xFFE8F5E9),
-                                ).animate().fadeIn(duration: 600.ms).slideX(begin: -20),
+                                )
+                                    .animate()
+                                    .fadeIn(duration: 600.ms)
+                                    .slideX(begin: -20),
                               ),
                               SizedBox(width: 16),
                               Expanded(
                                 child: _buildMetricCard(
                                   iconData: Icons.gavel_rounded,
                                   iconColor: Color(0xFF8E24AA),
-                                  value: casosService.casosJudicializadosGeograficos.toString(),
+                                  value: casosService
+                                      .casosJudicializadosGeograficos
+                                      .toString(),
                                   label: "Casos Judicializados",
-                                  trendPercentage: casosService.tendenciaCasosJudicializados,
-                                  isPositiveTrend: casosService.tendenciaCasosJudicializados.startsWith('+'),
+                                  trendPercentage:
+                                      casosService.tendenciaCasosJudicializados,
+                                  isPositiveTrend: casosService
+                                      .tendenciaCasosJudicializados
+                                      .startsWith('+'),
                                   backgroundColor: Color(0xFFF3E5F5),
-                                ).animate().fadeIn(duration: 650.ms).slideX(begin: -20),
+                                )
+                                    .animate()
+                                    .fadeIn(duration: 650.ms)
+                                    .slideX(begin: -20),
                               ),
                             ],
                           );
@@ -1375,7 +1544,10 @@ class _AnalisisGeograficoScreenState extends State<AnalisisGeograficoScreen> wit
                             borderRadius: BorderRadius.circular(12.0),
                             child: Consumer<CasosService>(
                               builder: (context, casosService, child) {
-                                return MapScreen(summaries: casosService.filteredProvinceSummaries);
+                                return MapScreen(
+                                    summaries:
+                                        casosService.filteredProvinceSummaries,
+                                    selectedMetric: _selectedMetric);
                               },
                             ),
                           ),
@@ -1384,14 +1556,18 @@ class _AnalisisGeograficoScreenState extends State<AnalisisGeograficoScreen> wit
                           top: 10,
                           right: 10,
                           child: IconButton(
-                            icon: const Icon(Icons.fullscreen, color: Colors.black),
+                            icon: const Icon(Icons.fullscreen,
+                                color: Colors.black),
                             onPressed: () {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (newContext) => ChangeNotifierProvider.value(
-                                    value: Provider.of<CasosService>(context, listen: false),
-                                    child: const FullScreenMapScreen(),
+                                  builder: (newContext) =>
+                                      ChangeNotifierProvider.value(
+                                    value: Provider.of<CasosService>(context,
+                                        listen: false),
+                                    child: FullScreenMapScreen(
+                                        selectedMetric: _selectedMetric),
                                   ),
                                 ),
                               );
@@ -1410,20 +1586,29 @@ class _AnalisisGeograficoScreenState extends State<AnalisisGeograficoScreen> wit
               ],
             ),
             const SizedBox(height: 24.0),
-            
+
             // --- NUEVO: AGREGAR ALERTA DE PROVINCIA SIN DATOS ---
             _buildAlertaProvinciaSinDatos(),
-            
+
             // NUEVO: GRÁFICO DE BARRAS MEJORADO AUTÓNOMO
-            _buildBarChartMejorado().animate().fadeIn(duration: 900.ms).slideY(begin: 20),
+            _buildBarChartMejorado()
+                .animate()
+                .fadeIn(duration: 900.ms)
+                .slideY(begin: 20),
             const SizedBox(height: 24.0),
 
             // NUEVO: GRÁFICO CIRCULAR SIMPLIFICADO
-            _buildPieChart().animate().fadeIn(duration: 1000.ms).slideY(begin: 20),
+            _buildPieChart()
+                .animate()
+                .fadeIn(duration: 1000.ms)
+                .slideY(begin: 20),
             const SizedBox(height: 24.0),
 
             // NUEVO: GRÁFICO DE BARRAS POR DIRECCIÓN OPERATIVA
-            _buildBarChartDireccionesOperativas().animate().fadeIn(duration: 1100.ms).slideY(begin: 20),
+            _buildBarChartDireccionesOperativas()
+                .animate()
+                .fadeIn(duration: 1100.ms)
+                .slideY(begin: 20),
             const SizedBox(height: 24.0),
           ],
         ),
@@ -1475,7 +1660,8 @@ class _AnalisisGeograficoScreenState extends State<AnalisisGeograficoScreen> wit
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
                 decoration: BoxDecoration(
                   color: trendColor?.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(12.0),

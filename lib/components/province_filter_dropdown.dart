@@ -65,7 +65,9 @@ class ProvinceFilterDropdown extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                selectedProvinces.isEmpty ? 'Todas las provincias' : selectedProvinces.join(', '),
+                selectedProvinces.isEmpty
+                    ? 'Todas las provincias'
+                    : selectedProvinces.join(', '),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
@@ -77,7 +79,8 @@ class ProvinceFilterDropdown extends StatelessWidget {
   }
 
   void _showMultiSelect(BuildContext context, CasosService casosService) async {
-    final List<String> selectedProvinces = List.from(casosService.provinciasFiltro);
+    final List<String> selectedProvinces =
+        List.from(casosService.provinciasFiltro);
 
     await showDialog(
       context: context,
@@ -87,25 +90,23 @@ class ProvinceFilterDropdown extends StatelessWidget {
           content: SingleChildScrollView(
             child: ListBody(
               children: _provinces.map((province) {
-                return StatefulBuilder(
-                  builder: (context, setState) {
-                    final bool isSelected = selectedProvinces.contains(province);
-                    return CheckboxListTile(
-                      value: isSelected,
-                      title: Text(province),
-                      controlAffinity: ListTileControlAffinity.leading,
-                      onChanged: (bool? value) {
-                        setState(() {
-                          if (value == true) {
-                            selectedProvinces.add(province);
-                          } else {
-                            selectedProvinces.remove(province);
-                          }
-                        });
-                      },
-                    );
-                  }
-                );
+                return StatefulBuilder(builder: (context, setState) {
+                  final bool isSelected = selectedProvinces.contains(province);
+                  return CheckboxListTile(
+                    value: isSelected,
+                    title: Text(province),
+                    controlAffinity: ListTileControlAffinity.leading,
+                    onChanged: (bool? value) {
+                      setState(() {
+                        if (value == true) {
+                          selectedProvinces.add(province);
+                        } else {
+                          selectedProvinces.remove(province);
+                        }
+                      });
+                    },
+                  );
+                });
               }).toList(),
             ),
           ),

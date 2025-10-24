@@ -93,7 +93,8 @@ class ResumenMetricasChart extends StatelessWidget {
             _buildColumnSeries(
               dataSource: chartData,
               xValueMapper: (MonthlyCaseMetrics data, _) => data.month,
-              yValueMapper: (MonthlyCaseMetrics data, _) => data.judicializedCases,
+              yValueMapper: (MonthlyCaseMetrics data, _) =>
+                  data.judicializedCases,
               name: 'Judicializados',
               color: const Color(0xFFB22222), // Rojo ladrillo
             ),
@@ -123,7 +124,7 @@ class ResumenMetricasChart extends StatelessWidget {
         topRight: Radius.circular(4),
       ),
       // Ancho de las columnas para un mejor espaciado
-      width: 0.8, 
+      width: 0.8,
       spacing: 0.1,
     );
   }

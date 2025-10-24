@@ -5,24 +5,59 @@ import 'package:casetrack/services/casos_service.dart';
 import '../map_screen.dart';
 
 class FullScreenMapScreen extends StatelessWidget {
-  const FullScreenMapScreen({super.key});
+  final String selectedMetric;
+
+  const FullScreenMapScreen({super.key, required this.selectedMetric});
 
   final List<String> _allProvinces = const [
     'Todas',
-    'Azua', 'Bahoruco', 'Barahona', 'Dajabón', 'Distrito Nacional', 'Duarte',
-    'El Seibo', 'Elías Piña', 'Espaillat', 'Hato Mayor', 'Hermanas Mirabal',
-    'Independencia', 'La Altagracia', 'La Romana', 'La Vega', 'María Trinidad Sánchez',
-    'Monseñor Nouel', 'Monte Cristi', 'Monte Plata', 'Pedernales', 'Peravia',
-    'Puerto Plata', 'Samaná', 'San Cristóbal', 'San José de Ocoa', 'San Juan',
-    'San Pedro de Macorís', 'Sánchez Ramírez', 'Santiago', 'Santo Domingo', 'Santiago Rodríguez', 'Valverde',
-    'Boca Chica', 'Punta Cana', 'Jarabacoa', 'Constanza', 'Las Terrenas', 'Cabarete'
+    'Azua',
+    'Bahoruco',
+    'Barahona',
+    'Dajabón',
+    'Distrito Nacional',
+    'Duarte',
+    'El Seibo',
+    'Elías Piña',
+    'Espaillat',
+    'Hato Mayor',
+    'Hermanas Mirabal',
+    'Independencia',
+    'La Altagracia',
+    'La Romana',
+    'La Vega',
+    'María Trinidad Sánchez',
+    'Monseñor Nouel',
+    'Monte Cristi',
+    'Monte Plata',
+    'Pedernales',
+    'Peravia',
+    'Puerto Plata',
+    'Samaná',
+    'San Cristóbal',
+    'San José de Ocoa',
+    'San Juan',
+    'San Pedro de Macorís',
+    'Sánchez Ramírez',
+    'Santiago',
+    'Santo Domingo',
+    'Santiago Rodríguez',
+    'Valverde',
+    'Boca Chica',
+    'Punta Cana',
+    'Jarabacoa',
+    'Constanza',
+    'Las Terrenas',
+    'Cabarete'
   ];
 
   @override
   Widget build(BuildContext context) {
     final casosService = Provider.of<CasosService>(context);
     final summaries = casosService.filteredProvinceSummaries;
-    final selectedProvince = casosService.provinciasFiltro.isEmpty ? 'Todas' : casosService.provinciasFiltro.first;
+    final selectedProvince = casosService.provinciasFiltro.isEmpty
+        ? 'Todas'
+        : casosService.provinciasFiltro.first;
 
     return Scaffold(
       appBar: AppBar(
@@ -46,7 +81,8 @@ class FullScreenMapScreen extends StatelessWidget {
                     }
                   }
                 },
-                items: _allProvinces.map<DropdownMenuItem<String>>((String value) {
+                items:
+                    _allProvinces.map<DropdownMenuItem<String>>((String value) {
                   return DropdownMenuItem<String>(
                     value: value,
                     child: Text(value),
@@ -57,7 +93,7 @@ class FullScreenMapScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: MapScreen(summaries: summaries),
+      body: MapScreen(summaries: summaries, selectedMetric: selectedMetric),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           Navigator.pop(context);

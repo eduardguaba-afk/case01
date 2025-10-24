@@ -1,0 +1,36 @@
+========================================
+  INSTRUCCIONES DE INSTALACIÓN Y USO
+========================================
+
+Este paquete contiene la aplicación CaseTrack y todos los servicios de backend necesarios para su funcionamiento.
+
+--------------------
+-- REQUISITOS ÚNICOS --
+--------------------
+
+Antes de empezar, asegúrate de tener instalados los siguientes dos programas en tu PC:
+
+1. DOCKER DESKTOP: Puedes descargarlo desde aquí -> https://www.docker.com/products/docker-desktop/
+   (Asegúrate de que esté corriendo antes de continuar).
+
+2. SUPABASE CLI: Abre una terminal de comandos (CMD o PowerShell) y ejecuta el siguiente comando para instalarlo:
+   > npm install -g supabase
+
+-------------------
+-- PASOS DE USO --
+-------------------
+
+1. INICIAR EL BACKEND:
+   - Haz doble clic en el archivo `INICIAR_BACKEND.bat`.
+   - Se abrirá una ventana de comandos. La primera vez, descargará varias cosas, así que puede tardar unos minutos. Sé paciente.
+   - Cuando veas el mensaje "Servicios iniciados!", deja esa ventana abierta y continúa con el siguiente paso.
+
+2. EJECUTAR LA APLICACIÓN:
+   - Ve a la carpeta `Aplicacion`.
+   - Haz doble clic en el archivo `casetrack.exe` para abrir el programa.
+
+3. DETENER EL BACKEND:
+   - Cuando termines de usar la aplicación, puedes detener los servicios del backend.
+   - Haz doble clic en el archivo `DETENER_BACKEND.bat`.
+
+¡Eso es todo!

@@ -18,13 +18,15 @@ class DatabaseService {
 
       print("Attempting to connect to database at $dbHost:$dbPort...");
       try {
-        _connection = await Connection.open(Endpoint(
-          host: dbHost,
-          port: dbPort,
-          database: dbName,
-          username: dbUser,
-          password: dbPassword,
-        ), settings: const ConnectionSettings(sslMode: SslMode.disable));
+        _connection = await Connection.open(
+            Endpoint(
+              host: dbHost,
+              port: dbPort,
+              database: dbName,
+              username: dbUser,
+              password: dbPassword,
+            ),
+            settings: const ConnectionSettings(sslMode: SslMode.disable));
         print("Database connection successful!");
 
         print("Creating users table...");
@@ -38,7 +40,6 @@ class DatabaseService {
         print("Creating province summary function...");
         await createProvinceSummaryFunction();
         print("Province summary function created successfully.");
-
       } catch (e) {
         print("!!!!!!!!!! DATABASE CONNECTION FAILED !!!!!!!!!!");
         print(e);
@@ -51,16 +52,6 @@ class DatabaseService {
     if (_connection != null && _connection!.isOpen) {
       await _connection!.close();
     }
-  }
-
-  Future<void> createUsersTable() async {
-    await _connection!.execute('''
-      CREATE TABLE IF NOT EXISTS users (
-        id UUID PRIMARY KEY,
-        email TEXT UNIQUE,
-        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-      );
-    ''');
   }
 
   Future<void> syncUser(User user) async {
@@ -78,20 +69,33 @@ class DatabaseService {
     }
   }
 
+  Future<void> createUsersTable() async {
+    await _connection!.execute('''
+      CREATE TABLE IF NOT EXISTS users (
+        id UUID PRIMARY KEY,
+        email TEXT UNIQUE,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+    ''');
+  }
+
   Future<void> createCasosTable() async {
     final sql = await rootBundle.loadString('lib/sql/create_casos_table.sql');
     await _connection!.execute(sql);
   }
 
   Future<void> createProvinceSummaryFunction() async {
-    await _connection!.execute('DROP FUNCTION IF EXISTS get_province_case_summary();');
-    final sql = await rootBundle.loadString('lib/sql/create_province_summary_function.sql');
+    await _connection!
+        .execute('DROP FUNCTION IF EXISTS get_province_case_summary();');
+    final sql = await rootBundle
+        .loadString('lib/sql/create_province_summary_function.sql');
     await _connection!.execute(sql);
   }
 
   Future<List<ProvinciaSummary>> getProvinceCaseSummary() async {
     await connect();
-    final result = await _connection!.execute('SELECT * FROM get_province_case_summary()');
+    final result =
+        await _connection!.execute('SELECT * FROM get_province_case_summary()');
     return result.map((row) {
       final map = row.toColumnMap();
       return ProvinciaSummary.fromJson({
@@ -105,22 +109,30 @@ class DatabaseService {
 
   Future<List<CasoDisciplinario>> getCasos() async {
     await connect();
-          final result = await _connection!.execute('SELECT * FROM casos_disciplinarios ORDER BY created_at DESC');
-          print('DEBUG: Raw rows received from getCasos query: ${result.length}');
-          return result.map((row) => CasoDisciplinario.fromJson(row.toColumnMap())).toList();  }
+
+    final result = await _connection!
+        .execute('SELECT * FROM casos_disciplinarios ORDER BY created_at DESC');
+
+    print('DEBUG: Raw rows received from getCasos query: ${result.length}');
+
+    return result
+        .map((row) => CasoDisciplinario.fromJson(row.toColumnMap()))
+        .toList();
+  }
 
   Future<CasoDisciplinario> addCaso(CasoDisciplinario caso) async {
     await connect();
     final map = caso.toJson();
     map.remove('id');
-    
+
     final user = Supabase.instance.client.auth.currentUser;
     if (user != null) {
       map['user_id'] = user.id;
     }
 
     final columns = map.keys.join(', ');
-    final placeholders = Iterable.generate(map.keys.length, (i) => '\$${i + 1}').join(', ');
+    final placeholders =
+        Iterable.generate(map.keys.length, (i) => '\$${i + 1}').join(', ');
     final values = map.values.toList();
 
     final result = await _connection!.execute(
@@ -136,7 +148,9 @@ class DatabaseService {
     final map = caso.toJson();
     final id = map.remove('id');
 
-    final setClauses = Iterable.generate(map.keys.length, (i) => '${map.keys.elementAt(i)} = \$${i + 1}').join(', ');
+    final setClauses = Iterable.generate(
+            map.keys.length, (i) => '${map.keys.elementAt(i)} = \$${i + 1}')
+        .join(', ');
     final values = map.values.toList();
     values.add(id); // Add id to the end for the WHERE clause
 
@@ -150,7 +164,9 @@ class DatabaseService {
 
   Future<void> softDeleteCaso(String numeroCaso) async {
     await connect();
+
     final user = Supabase.instance.client.auth.currentUser;
+
     if (user == null) throw Exception('User not authenticated');
 
     await _connection!.execute(

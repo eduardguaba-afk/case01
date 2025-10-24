@@ -58,9 +58,13 @@ class CasoDisciplinario {
       if (v is DateTime) return v;
       if (v is String) {
         // Try ISO 8601 format first (default and most common)
-        try { return DateTime.parse(v); } catch (_) {}
+        try {
+          return DateTime.parse(v);
+        } catch (_) {}
         // Try common database timestamp format without timezone
-        try { return DateFormat("yyyy-MM-dd HH:mm:ss").parse(v); } catch (_) {}
+        try {
+          return DateFormat("yyyy-MM-dd HH:mm:ss").parse(v);
+        } catch (_) {}
         // If all parsing attempts fail, log it and return null
         print('DEBUG: Failed to parse date string: $v');
         return null;
@@ -71,15 +75,20 @@ class CasoDisciplinario {
 
     return CasoDisciplinario(
       id: json['id']?.toString(),
-      numeroCaso: json['numero_caso'] as String? ?? (json['numeroCaso'] as String? ?? ''),
-      nombreFuncionario: json['nombre_funcionario'] as String? ?? (json['nombreFuncionario'] as String? ?? ''),
+      numeroCaso: json['numero_caso'] as String? ??
+          (json['numeroCaso'] as String? ?? ''),
+      nombreFuncionario: json['nombre_funcionario'] as String? ??
+          (json['nombreFuncionario'] as String? ?? ''),
       numeroCedula: json['numero_cedula'] as String? ?? '', // <-- AÑADIDO
-      cargoFuncionario: json['cargo_funcionario'] as String? ?? (json['cargoFuncionario'] as String? ?? ''),
+      cargoFuncionario: json['cargo_funcionario'] as String? ??
+          (json['cargoFuncionario'] as String? ?? ''),
       unidad: json['unidad'] as String? ?? '',
       provincia: json['provincia'] as String? ?? '',
-      tipoFalta: json['tipo_falta'] as String? ?? (json['tipoFalta'] as String? ?? ''),
+      tipoFalta:
+          json['tipo_falta'] as String? ?? (json['tipoFalta'] as String? ?? ''),
       sancion: json['sancion'] as String? ?? '',
-      direccionOperativa: json['direccion_operativa'] as String? ?? (json['direccionOperativa'] as String? ?? ''),
+      direccionOperativa: json['direccion_operativa'] as String? ??
+          (json['direccionOperativa'] as String? ?? ''),
       fechaRegistro: _toDate(json['fecha_registro']),
       fechaCierre: _toDate(json['fecha_cierre']),
       estado: json['estado'] as String? ?? 'Pendiente',
@@ -87,14 +96,16 @@ class CasoDisciplinario {
       updatedAt: _toDate(json['updated_at']),
       userId: json['user_id']?.toString(),
       fechaInicio: _toDate(json['fecha_inicio']),
-      investigadorAsignado: json['investigador_asignado'] as String?, // <-- AÑADIDO
+      investigadorAsignado:
+          json['investigador_asignado'] as String?, // <-- AÑADIDO
       tiempoAsignado: (json['tiempo_asignado'] as num?)?.toInt(), // <-- AÑADIDO
       duracionEnDias: (json['duracion_en_dias'] as num?)?.toDouble(),
     );
   }
 
   Map<String, dynamic> toJson() {
-    String? _iso(DateTime? dt) => dt == null ? null : dt.toUtc().toIso8601String();
+    String? _iso(DateTime? dt) =>
+        dt == null ? null : dt.toUtc().toIso8601String();
 
     return {
       if (id != null) 'id': id,
@@ -175,7 +186,8 @@ class CasoDisciplinario {
       updatedAt: updatedAt ?? this.updatedAt,
       userId: userId ?? this.userId,
       fechaInicio: fechaInicio ?? this.fechaInicio,
-      investigadorAsignado: investigadorAsignado ?? this.investigadorAsignado, // <-- AÑADIDO
+      investigadorAsignado:
+          investigadorAsignado ?? this.investigadorAsignado, // <-- AÑADIDO
       tiempoAsignado: tiempoAsignado ?? this.tiempoAsignado, // <-- AÑADIDO
       duracionEnDias: duracionEnDias ?? this.duracionEnDias,
     );
@@ -232,4 +244,18 @@ class ProvinciaSummary {
           : null,
     );
   }
+}
+
+class ProvinciaMetrics {
+  final String provincia;
+  final int totalCasos;
+  final double tasaCriticalidad;
+  final double duracionPromedio;
+
+  ProvinciaMetrics({
+    required this.provincia,
+    required this.totalCasos,
+    required this.tasaCriticalidad,
+    required this.duracionPromedio,
+  });
 }

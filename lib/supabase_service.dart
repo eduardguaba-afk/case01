@@ -49,18 +49,23 @@ class SupabaseService {
         return <String, dynamic>{};
       }).toList();
     } catch (_) {
-      developer.log('Unable to normalize select result of type ${res.runtimeType}');
+      developer
+          .log('Unable to normalize select result of type ${res.runtimeType}');
       return [];
     }
   }
 
   Future<List<CasoDisciplinario>> getCasos() async {
     try {
-      final res = await _client.from(_view).select().order('created_at', ascending: false);
+      final res = await _client
+          .from(_view)
+          .select()
+          .order('created_at', ascending: false);
       final rows = _normalizeSelectResult(res);
       return rows.map((e) => CasoDisciplinario.fromJson(e)).toList();
     } catch (e, st) {
-      developer.log('getCasos exception: ${e.runtimeType} - $e', stackTrace: st);
+      developer.log('getCasos exception: ${e.runtimeType} - $e',
+          stackTrace: st);
       rethrow;
     }
   }
@@ -75,7 +80,8 @@ class SupabaseService {
       final rows = _normalizeSelectResult(res);
       return rows.map((e) => CasoDisciplinario.fromJson(e)).toList();
     } catch (e, st) {
-      developer.log('getCasosActivos exception: ${e.runtimeType} - $e', stackTrace: st);
+      developer.log('getCasosActivos exception: ${e.runtimeType} - $e',
+          stackTrace: st);
       rethrow;
     }
   }
@@ -87,12 +93,15 @@ class SupabaseService {
 
       final user = _client.auth.currentUser;
       if (user == null) {
-        throw Exception('Usuario no autenticado. No se puede crear caso sin user_id.');
+        throw Exception(
+            'Usuario no autenticado. No se puede crear caso sin user_id.');
       }
       final userId = user.id;
       payload['user_id'] = userId;
 
-      if (!payload.containsKey('title') || payload['title'] == null || payload['title'].toString().isEmpty) {
+      if (!payload.containsKey('title') ||
+          payload['title'] == null ||
+          payload['title'].toString().isEmpty) {
         payload['title'] = caso.numeroCaso;
       }
 
@@ -107,13 +116,17 @@ class SupabaseService {
         payload['fecha_registro'] = DateTime.now().toUtc().toIso8601String();
       }
 
-      developer.log('addCaso user_id: $userId', name: 'SupabaseService.addCaso');
-      developer.log('addCaso payload keys: ${payload.keys.toList()}', name: 'SupabaseService.addCaso');
+      developer.log('addCaso user_id: $userId',
+          name: 'SupabaseService.addCaso');
+      developer.log('addCaso payload keys: ${payload.keys.toList()}',
+          name: 'SupabaseService.addCaso');
 
-      final res = await _client.from(_table).insert(payload).select().maybeSingle();
+      final res =
+          await _client.from(_table).insert(payload).select().maybeSingle();
 
       if (res == null) {
-        throw Exception('Insert returned no data. Revisa RLS/políticas o permisos.');
+        throw Exception(
+            'Insert returned no data. Revisa RLS/políticas o permisos.');
       }
 
       return CasoDisciplinario.fromJson(res);
@@ -122,8 +135,10 @@ class SupabaseService {
       // PostgrestException expone message/details/hint en esta versión
       try {
         if (e is PostgrestException) {
-          developer.log('PostgrestException message: ${e.message}', name: 'SupabaseService.addCaso');
-          developer.log('Details: ${e.details}', name: 'SupabaseService.addCaso');
+          developer.log('PostgrestException message: ${e.message}',
+              name: 'SupabaseService.addCaso');
+          developer.log('Details: ${e.details}',
+              name: 'SupabaseService.addCaso');
           developer.log('Hint: ${e.hint}', name: 'SupabaseService.addCaso');
         }
       } catch (_) {}
@@ -139,20 +154,33 @@ class SupabaseService {
       final payload = Map<String, dynamic>.from(caso.toJson());
       payload.remove('id');
 
-      if (!payload.containsKey('title') || payload['title'] == null || payload['title'].toString().isEmpty) {
+      if (!payload.containsKey('title') ||
+          payload['title'] == null ||
+          payload['title'].toString().isEmpty) {
         payload['title'] = caso.numeroCaso;
       }
 
       final int? intId = _parseIntId(id);
       final res = await (intId == null
-          ? _client.from(_table).update(payload).eq('id', id).select().maybeSingle()
-          : _client.from(_table).update(payload).eq('id', intId).select().maybeSingle());
+          ? _client
+              .from(_table)
+              .update(payload)
+              .eq('id', id)
+              .select()
+              .maybeSingle()
+          : _client
+              .from(_table)
+              .update(payload)
+              .eq('id', intId)
+              .select()
+              .maybeSingle());
 
       if (res == null) throw Exception('Update returned no data');
 
       return CasoDisciplinario.fromJson(res);
     } catch (e, st) {
-      developer.log('updateCaso exception: ${e.runtimeType} - $e', stackTrace: st);
+      developer.log('updateCaso exception: ${e.runtimeType} - $e',
+          stackTrace: st);
       rethrow;
     }
   }
@@ -162,9 +190,12 @@ class SupabaseService {
 
     try {
       final int? intId = _parseIntId(id);
-      await (intId == null ? _client.from(_table).delete().eq('id', id) : _client.from(_table).delete().eq('id', intId));
+      await (intId == null
+          ? _client.from(_table).delete().eq('id', id)
+          : _client.from(_table).delete().eq('id', intId));
     } catch (e, st) {
-      developer.log('deleteCaso exception: ${e.runtimeType} - $e', stackTrace: st);
+      developer.log('deleteCaso exception: ${e.runtimeType} - $e',
+          stackTrace: st);
       rethrow;
     }
   }
@@ -172,7 +203,8 @@ class SupabaseService {
   Future<void> softDeleteCaso(String numeroCaso) async {
     try {
       final user = _client.auth.currentUser;
-      if (user == null) throw Exception('Usuario no autenticado. No se puede eliminar.');
+      if (user == null)
+        throw Exception('Usuario no autenticado. No se puede eliminar.');
 
       final userId = user.id;
       final res = await _client
@@ -187,16 +219,19 @@ class SupabaseService {
           .maybeSingle();
 
       if (res == null) {
-        developer.log('softDeleteCaso: update returned no data. Revisa permisos/RLS.', name: 'SupabaseService.softDeleteCaso');
+        developer.log(
+            'softDeleteCaso: update returned no data. Revisa permisos/RLS.',
+            name: 'SupabaseService.softDeleteCaso');
       } else {
-        developer.log('softDeleteCaso completed for numero_caso=$numeroCaso', name: 'SupabaseService.softDeleteCaso');
+        developer.log('softDeleteCaso completed for numero_caso=$numeroCaso',
+            name: 'SupabaseService.softDeleteCaso');
       }
     } catch (e, st) {
-      developer.log('softDeleteCaso exception: ${e.runtimeType} - $e', stackTrace: st);
+      developer.log('softDeleteCaso exception: ${e.runtimeType} - $e',
+          stackTrace: st);
       rethrow;
     }
   }
-
 
   Future<List<ProvinciaSummary>> getProvinceCaseSummary() async {
     try {
@@ -204,7 +239,8 @@ class SupabaseService {
       final rows = _normalizeSelectResult(res);
       return rows.map((e) => ProvinciaSummary.fromJson(e)).toList();
     } catch (e, st) {
-      developer.log('getProvinceCaseSummary exception: ${e.runtimeType} - $e', stackTrace: st);
+      developer.log('getProvinceCaseSummary exception: ${e.runtimeType} - $e',
+          stackTrace: st);
       rethrow;
     }
   }

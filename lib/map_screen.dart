@@ -5,11 +5,65 @@ import 'package:provider/provider.dart';
 import 'models.dart';
 import 'services/casos_service.dart';
 
-
 class MapScreen extends StatelessWidget {
   final List<ProvinciaSummary> summaries;
+  final String
+      selectedMetric; // Opciones: totalCasos, tasaCriticalidad, duracionPromedio
 
-  const MapScreen({super.key, required this.summaries});
+  const MapScreen({
+    super.key,
+    required this.summaries,
+    required this.selectedMetric,
+  });
+
+  Color _getColorForMetric(String provincia, CasosService service) {
+    final metrics = service.provinciaMetrics;
+    if (!metrics.containsKey(provincia)) {
+      return Colors.grey.withOpacity(0.5);
+    }
+
+    final provinciaMetric = metrics[provincia]!;
+    double value;
+    double maxVal = 0;
+    double minVal = double.infinity;
+
+    switch (selectedMetric) {
+      case 'tasaCriticalidad':
+        metrics.values.forEach((m) {
+          if (m.tasaCriticalidad > maxVal) maxVal = m.tasaCriticalidad;
+          if (m.tasaCriticalidad < minVal) minVal = m.tasaCriticalidad;
+        });
+        value = provinciaMetric.tasaCriticalidad;
+        break;
+      case 'duracionPromedio':
+        metrics.values.forEach((m) {
+          if (m.duracionPromedio > maxVal) maxVal = m.duracionPromedio;
+          if (m.duracionPromedio < minVal) minVal = m.duracionPromedio;
+        });
+        value = provinciaMetric.duracionPromedio;
+        break;
+      default: // totalCasos
+        metrics.values.forEach((m) {
+          if (m.totalCasos > maxVal) maxVal = m.totalCasos.toDouble();
+          if (m.totalCasos < minVal) minVal = m.totalCasos.toDouble();
+        });
+        value = provinciaMetric.totalCasos.toDouble();
+        break;
+    }
+
+    if (maxVal == minVal || value == 0) {
+      return Colors.green.withOpacity(0.6);
+    }
+
+    final double normalizedValue = (value - minVal) / (maxVal - minVal);
+
+    if (normalizedValue <= 0.5) {
+      return Color.lerp(Colors.green, Colors.yellow, normalizedValue * 2)!;
+    } else {
+      return Color.lerp(
+          Colors.yellow, Colors.red, (normalizedValue - 0.5) * 2)!;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -32,40 +86,43 @@ class MapScreen extends StatelessWidget {
 
   List<Marker> _buildMarkers(BuildContext context) {
     final casosService = Provider.of<CasosService>(context, listen: false);
-    return summaries.map((summary) {
-      final coordinates = _provinceCoordinates[summary.provincia];
-      if (coordinates == null) return null;
+    return summaries
+        .map((summary) {
+          final coordinates = _provinceCoordinates[summary.provincia];
+          if (coordinates == null) return null;
 
-      // Determina si la animación debe ser más intensa
-      final isHighConcentration = summary.caseCount > 10; // Umbral ajustable
+          final color = _getColorForMetric(summary.provincia, casosService);
 
-      return Marker(
-        width: 80.0,
-        height: 80.0,
-        point: coordinates,
-        child: GestureDetector(
-          onTap: () => casosService.seleccionarProvinciaMapa(summary.provincia, summary.caseCount),
-          child: _AnimatedCircleMarker(
-            size: summary.caseCount.toDouble(),
-            isPulsing: isHighConcentration,
-            provincia: summary.provincia,
-            caseCount: summary.caseCount,
-          ),
-        ),
-      );
-    }).whereType<Marker>().toList();
+          return Marker(
+            width: 80.0,
+            height: 80.0,
+            point: coordinates,
+            child: GestureDetector(
+              onTap: () => casosService.seleccionarProvinciaMapa(
+                  summary.provincia, summary.caseCount),
+              child: _AnimatedCircleMarker(
+                size: summary.caseCount.toDouble(),
+                color: color,
+                provincia: summary.provincia,
+                caseCount: summary.caseCount,
+              ),
+            ),
+          );
+        })
+        .whereType<Marker>()
+        .toList();
   }
 }
 
 class _AnimatedCircleMarker extends StatefulWidget {
   final double size;
-  final bool isPulsing;
+  final Color color;
   final String provincia;
   final int caseCount;
 
   const _AnimatedCircleMarker({
     required this.size,
-    this.isPulsing = false,
+    required this.color,
     required this.provincia,
     required this.caseCount,
   });
@@ -83,7 +140,7 @@ class _AnimatedCircleMarkerState extends State<_AnimatedCircleMarker>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: Duration(seconds: widget.isPulsing ? 1 : 2),
+      duration: const Duration(seconds: 2),
     )..repeat();
   }
 
@@ -94,7 +151,7 @@ class _AnimatedCircleMarkerState extends State<_AnimatedCircleMarker>
         painter: _CirclePainter(
           animation: _controller,
           size: widget.size,
-          isPulsing: widget.isPulsing,
+          color: widget.color,
           provincia: widget.provincia,
           caseCount: widget.caseCount,
         ),
@@ -113,14 +170,14 @@ class _AnimatedCircleMarkerState extends State<_AnimatedCircleMarker>
 class _CirclePainter extends CustomPainter {
   final Animation<double> animation;
   final double size;
-  final bool isPulsing;
+  final Color color;
   final String provincia;
   final int caseCount;
 
   _CirclePainter({
     required this.animation,
     required this.size,
-    required this.isPulsing,
+    required this.color,
     required this.provincia,
     required this.caseCount,
   }) : super(repaint: animation);
@@ -129,24 +186,26 @@ class _CirclePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final baseRadius = (this.size * 2).clamp(10.0, 40.0);
-    final color = isPulsing ? Colors.red.withAlpha(150) : Colors.red.withAlpha(128);
 
-    // Dibuja la onda pulsante
-    final waveRadius = baseRadius + animation.value * (isPulsing ? 15 : 10);
     final waveColor = color.withAlpha((128 * (1 - animation.value)).toInt());
-    canvas.drawCircle(center, waveRadius, Paint()..color = waveColor);
+    canvas.drawCircle(
+        center, baseRadius + animation.value * 10, Paint()..color = waveColor);
 
-    // Dibuja el círculo principal
-    canvas.drawCircle(center, baseRadius, Paint()..color = color);
+    canvas.drawCircle(
+        center, baseRadius, Paint()..color = color.withAlpha(180));
 
-    // Dibuja el texto con el contador
     final textPainter = TextPainter(
+      textAlign: TextAlign.center,
       text: TextSpan(
         text: '$provincia\n$caseCount',
         style: const TextStyle(
           color: Colors.black,
           fontSize: 12,
           fontWeight: FontWeight.bold,
+          shadows: [
+            Shadow(color: Colors.white, blurRadius: 2),
+            Shadow(color: Colors.white, blurRadius: 4)
+          ],
         ),
       ),
       textDirection: TextDirection.ltr,
@@ -159,7 +218,13 @@ class _CirclePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_CirclePainter oldDelegate) => false;
+  bool shouldRepaint(_CirclePainter oldDelegate) {
+    return oldDelegate.size != size ||
+        oldDelegate.color != color ||
+        oldDelegate.provincia != provincia ||
+        oldDelegate.caseCount != caseCount ||
+        oldDelegate.animation != animation;
+  }
 }
 
 const _provinceCoordinates = {

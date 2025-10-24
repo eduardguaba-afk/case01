@@ -4,7 +4,8 @@ import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 import 'package:path_provider/path_provider.dart';
 import 'package:open_file/open_file.dart';
 
-Future<void> exportToExcelWithSyncfusion(List<Map<String, dynamic>> data, String fileName) async {
+Future<void> exportToExcelWithSyncfusion(
+    List<Map<String, dynamic>> data, String fileName) async {
   debugPrint("--- Export function started ---");
   try {
     debugPrint("Original data list type: ${data.runtimeType}");
